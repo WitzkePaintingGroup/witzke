@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6efe5" />
+  <title>Witzke Invoice for Closet Factory</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root{
+      --cream:#f6efe5;
+      --cream-2:#efe4d6;
+      --white:#ffffff;
+      --ink:#4f4338;
+      --muted:#7a6b60;
+      --line:#d9ccbd;
+      --panel:#fffaf4;
+      --shadow:0 10px 24px rgba(95,79,63,.10);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Arial,sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#fcfaf7 0%,var(--cream) 100%);
+    }
+    .app{
+      max-width:1100px;
+      margin:0 auto;
+      padding:16px 14px 40px;
+    }
+    .hero,.card{
+      background:rgba(255,255,255,.92);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+    }
+    .hero{
+      padding:18px;
+      display:grid;
+      gap:14px;
+      background:linear-gradient(135deg,var(--white),#faf5ef);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:16px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--cream-2),#fffdfa);
+      border:1px solid var(--line);
+      font-weight:800;
+      letter-spacing:.04em;
+    }
+    h1{margin:0;font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.1}
+    .sub{margin:6px 0 0;color:var(--muted)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px}
+    button,.upload-label{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px 14px;
+      background:var(--white);
+      color:var(--ink);
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      font:inherit;
+    }
+    .primary{background:var(--ink);color:white;border-color:var(--ink)}
+    .upload-label{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+    .upload-label input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .layout{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      margin-top:18px;
+    }
+    .stack{display:grid;gap:18px}
+    .card{padding:16px}
+    .card h2{margin:0 0 14px;font-size:1.06rem}
+    .grid{display:grid;gap:12px}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    label{display:grid;gap:6px;color:var(--muted);font-size:.92rem}
+    input,textarea{
+      width:100%;
+      font:inherit;
+      padding:11px 12px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      color:var(--ink);
+      background:#fffdf9;
+    }
+    textarea{min-height:120px;resize:vertical}
+    .row-list{display:grid;gap:10px}
+    .row-card{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:linear-gradient(180deg,#fffdfa,#fbf7f1);
+      padding:12px;
+      display:grid;
+      gap:10px;
+    }
+    .row-top{
+      display:flex;justify-content:space-between;align-items:center;gap:10px
+    }
+    .row-title{font-size:.9rem;font-weight:700}
+    .mini{padding:8px 10px;font-size:.85rem;box-shadow:none}
+    .labor-grid{
+      display:grid;
+      grid-template-columns:1.4fr repeat(6,minmax(0,1fr)) 1fr;
+      gap:8px;
+      align-items:end;
+    }
+    .labor-grid .head{
+      font-size:.82rem;color:var(--muted);font-weight:700;padding:0 2px
+    }
+    .money-box{display:grid;gap:10px}
+    .money-row{
+      display:flex;justify-content:space-between;align-items:center;
+      gap:12px;padding:10px 12px;border:1px solid var(--line);
+      border-radius:12px;background:var(--panel)
+    }
+    .money-row input{
+      max-width:140px;text-align:right;font-weight:700
+    }
+    .photo-drop{
+      border:2px dashed var(--line);
+      border-radius:18px;
+      padding:18px;
+      text-align:center;
+      background:#fffdf9;
+    }
+    .photo-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+      gap:12px;margin-top:14px
+    }
+    .photo-card{
+      position:relative;overflow:hidden;border:1px solid var(--line);
+      border-radius:16px;background:white
+    }
+    .photo-card img{display:block;width:100%;height:155px;object-fit:cover}
+    .photo-meta{padding:10px;font-size:.82rem;color:var(--muted)}
+    .photo-card .mini{
+      position:absolute;top:8px;right:8px;background:rgba(79,67,56,.9);color:white;border:none
+    }
+    .hint{font-size:.85rem;color:var(--muted);margin:0}
+    .status{font-size:.9rem;color:var(--muted)}
+    .install{
+      display:none;
+    }
+    .footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.85rem}
+    @media (max-width:900px){
+      .layout,.two,.three{grid-template-columns:1fr}
+      .labor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .labor-grid .head{display:none}
+    }
+    @media print{
+      body{background:white}
+      .actions,.photo-drop,.mini,.footer,.status,.install{display:none !important}
+      .app{max-width:none;padding:0}
+      .hero,.card{box-shadow:none;border:1px solid #ddd}
+      .layout{grid-template-columns:1fr}
+      .photo-grid{grid-template-columns:repeat(3,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="brand">
+        <div class="logo">WP</div>
+        <div>
+          <h1>Invoice for Closet Factory</h1>
+          <p class="sub">Witzke Painting Group, Inc. • Mobile invoice and photo capture app</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="saveBtn">Save on this device</button>
+        <button id="printBtn">Print / Save as PDF</button>
+        <button id="exportBtn">Export data</button>
+        <button id="clearBtn">Clear form</button>
+        <button class="install" id="installBtn">Install on Android</button>
+      </div>
+      <div class="status" id="saveStatus">Ready.</div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card">
+          <h2>Client Information</h2>
+          <div class="grid two">
+            <label>Project Name
+              <input name="projectName" placeholder="Closet Factory project" />
+            </label>
+            <label>Contact Person
+              <input name="contactPerson" placeholder="Name" />
+            </label>
+            <label>Phone
+              <input name="phone" placeholder="Phone number" />
+            </label>
+            <label>Project Start Date
+              <input name="startDate" type="date" />
+            </label>
+            <label>Estimated Completion Date
+              <input name="completionDate" type="date" />
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Description</h2>
+          <label>Work description
+            <textarea name="description" placeholder="Describe work to be performed..."></textarea>
+          </label>
+        </section>
+
+        <section class="card">
+          <div class="row-top">
+            <h2>Products Used</h2>
+            <button class="mini" type="button" data-add="used">Add row</button>
+          </div>
+          <div id="usedRows" class="row-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="row-top">
+            <h2>Products Bought</h2>
+            <button class="mini" type="button" data-add="bought">Add row</button>
+          </div>
+          <div id="boughtRows" class="row-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="row-top">
+            <h2>Labor</h2>
+            <button class="mini" type="button" id="addLabor">Add row</button>
+          </div>
+          <div class="labor-grid">
+            <div class="head">Worker</div>
+            <div class="head">Mon</div>
+            <div class="head">Tue</div>
+            <div class="head">Wed</div>
+            <div class="head">Thu</div>
+            <div class="head">Fri</div>
+            <div class="head">Weekend</div>
+            <div class="head">Rate</div>
+          </div>
+          <div id="laborRows" class="row-list" style="margin-top:10px"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card">
+          <h2>Cost Summary</h2>
+          <div class="money-box">
+            <div class="money-row"><span>Labor Cost</span><input name="laborCost" inputmode="decimal" placeholder="$0.00" /></div>
+            <div class="money-row"><span>Material Cost</span><input name="materialCost" inputmode="decimal" placeholder="$0.00" /></div>
+            <div class="money-row"><span>Equipment / Misc</span><input name="equipmentCost" inputmode="decimal" placeholder="$0.00" /></div>
+            <div class="money-row"><span>Subtotal</span><input name="subtotal" inputmode="decimal" placeholder="$0.00" /></div>
+            <div class="money-row"><span>Tax</span><input name="tax" inputmode="decimal" placeholder="$0.00" /></div>
+            <div class="money-row"><strong>Total</strong><input name="totalAmount" inputmode="decimal" placeholder="$0.00" /></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Notes</h2>
+          <label>Project notes
+            <textarea name="notes" placeholder="Special conditions, notes, or reminders..."></textarea>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Project Photos</h2>
+          <div class="photo-drop">
+            <p style="margin-top:0;font-weight:700">Upload before, progress, or after photos</p>
+            <label class="upload-label">Choose Photos
+              <input id="photoInput" type="file" accept="image/*" multiple capture="environment" />
+            </label>
+            <p class="hint">On Android you can take pictures with the camera or choose them from your gallery.</p>
+          </div>
+          <div id="photoGrid" class="photo-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="footer">Offline-friendly PWA for Witzke Painting Group, Inc.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "witzke-invoice-closet-factory-v1";
+    const PHOTO_KEY = "witzke-invoice-closet-factory-photos-v1";
+    const usedRows = document.getElementById("usedRows");
+    const boughtRows = document.getElementById("boughtRows");
+    const laborRows = document.getElementById("laborRows");
+    const photoGrid = document.getElementById("photoGrid");
+    const saveStatus = document.getElementById("saveStatus");
+
+    const initialState = {
+      used: [{}, {}, {}],
+      bought: [{}, {}, {}],
+      labor: [
+        { worker: "Adrian" },
+        { worker: "Joe" },
+        { worker: "Bob" },
+        { worker: "James" }
+      ],
+      photos: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const photos = JSON.parse(localStorage.getItem(PHOTO_KEY) || "[]");
+      return {
+        ...initialState,
+        ...saved,
+        used: saved.used?.length ? saved.used : initialState.used,
+        bought: saved.bought?.length ? saved.bought : initialState.bought,
+        labor: saved.labor?.length ? saved.labor : initialState.labor,
+        photos
+      };
+    }
+
+    function saveState(message = "Saved on this device.") {
+      const data = {
+        used: state.used,
+        bought: state.bought,
+        labor: state.labor
+      };
+      document.querySelectorAll("input[name], textarea[name]").forEach(el => {
+        data[el.name] = el.value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(PHOTO_KEY, JSON.stringify(state.photos));
+      saveStatus.textContent = message;
+    }
+
+    function rowShell(title, innerHtml, onRemove) {
+      const wrap = document.createElement("div");
+      wrap.className = "row-card";
+      wrap.innerHTML = `
+        <div class="row-top">
+          <div class="row-title">${title}</div>
+          <button type="button" class="mini remove-btn">Remove</button>
+        </div>
+        ${innerHtml}
+      `;
+      wrap.querySelector(".remove-btn").addEventListener("click", onRemove);
+      return wrap;
+    }
+
+    function renderUsed() {
+      usedRows.innerHTML = "";
+      state.used.forEach((row, index) => {
+        const card = rowShell(`Used Product ${index + 1}`, `
+          <div class="grid three">
+            <label>Product Name<input data-kind="used" data-index="${index}" data-field="productName" value="${escapeHtml(row.productName || "")}" /></label>
+            <label>Brand<input data-kind="used" data-index="${index}" data-field="brand" value="${escapeHtml(row.brand || "")}" /></label>
+            <label>Color<input data-kind="used" data-index="${index}" data-field="color" value="${escapeHtml(row.color || "")}" /></label>
+            <label>Finish<input data-kind="used" data-index="${index}" data-field="finish" value="${escapeHtml(row.finish || "")}" /></label>
+            <label>Qty<input data-kind="used" data-index="${index}" data-field="qty" value="${escapeHtml(row.qty || "")}" /></label>
+          </div>
+        `, () => {
+          state.used.splice(index,1);
+          renderUsed();
+          saveState();
+        });
+        usedRows.appendChild(card);
+      });
+    }
+
+    function renderBought() {
+      boughtRows.innerHTML = "";
+      state.bought.forEach((row, index) => {
+        const card = rowShell(`Bought Product ${index + 1}`, `
+          <div class="grid two">
+            <label>Product Name<input data-kind="bought" data-index="${index}" data-field="productName" value="${escapeHtml(row.productName || "")}" /></label>
+            <label>Supplier<input data-kind="bought" data-index="${index}" data-field="supplier" value="${escapeHtml(row.supplier || "")}" /></label>
+            <label>Cost<input data-kind="bought" data-index="${index}" data-field="cost" value="${escapeHtml(row.cost || "")}" /></label>
+            <label>Qty<input data-kind="bought" data-index="${index}" data-field="qty" value="${escapeHtml(row.qty || "")}" /></label>
+          </div>
+        `, () => {
+          state.bought.splice(index,1);
+          renderBought();
+          saveState();
+        });
+        boughtRows.appendChild(card);
+      });
+    }
+
+    function renderLabor() {
+      laborRows.innerHTML = "";
+      state.labor.forEach((row, index) => {
+        const card = rowShell(`Labor Row ${index + 1}`, `
+          <div class="labor-grid">
+            <label>Worker<input data-kind="labor" data-index="${index}" data-field="worker" value="${escapeHtml(row.worker || "")}" /></label>
+            <label>Mon<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="mon" value="${escapeHtml(row.mon || "")}" /></label>
+            <label>Tue<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="tue" value="${escapeHtml(row.tue || "")}" /></label>
+            <label>Wed<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="wed" value="${escapeHtml(row.wed || "")}" /></label>
+            <label>Thu<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="thu" value="${escapeHtml(row.thu || "")}" /></label>
+            <label>Fri<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="fri" value="${escapeHtml(row.fri || "")}" /></label>
+            <label>Weekend<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="weekend" value="${escapeHtml(row.weekend || "")}" /></label>
+            <label>Rate<input inputmode="decimal" data-kind="labor" data-index="${index}" data-field="rate" value="${escapeHtml(row.rate || "")}" /></label>
+          </div>
+        `, () => {
+          state.labor.splice(index,1);
+          renderLabor();
+          saveState();
+        });
+        laborRows.appendChild(card);
+      });
+    }
+
+    function renderPhotos() {
+      photoGrid.innerHTML = "";
+      state.photos.forEach((photo, index) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <button type="button" class="mini">Remove</button>
+          <img src="${photo.dataUrl}" alt="Uploaded project photo ${index + 1}" />
+          <div class="photo-meta">${photo.name || "Photo"}${photo.date ? " • " + photo.date : ""}</div>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          state.photos.splice(index,1);
+          renderPhotos();
+          saveState("Photo removed.");
+        });
+        photoGrid.appendChild(card);
+      });
+    }
+
+    function bindDynamicInputs() {
+      document.querySelectorAll("[data-kind]").forEach(el => {
+        el.addEventListener("input", e => {
+          const { kind, index, field } = e.target.dataset;
+          state[kind][index][field] = e.target.value;
+          saveState("Changes saved.");
+        });
+      });
+    }
+
+    function hydrateStaticFields() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      document.querySelectorAll("input[name], textarea[name]").forEach(el => {
+        if (saved[el.name] !== undefined) el.value = saved[el.name];
+        el.addEventListener("input", () => saveState("Changes saved."));
+      });
+    }
+
+    function renderAll() {
+      renderUsed();
+      renderBought();
+      renderLabor();
+      renderPhotos();
+      bindDynamicInputs();
+    }
+
+    document.querySelectorAll("[data-add]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.add;
+        state[target].push({});
+        renderAll();
+        saveState("Row added.");
+      });
+    });
+
+    document.getElementById("addLabor").addEventListener("click", () => {
+      state.labor.push({});
+      renderAll();
+      saveState("Labor row added.");
+    });
+
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const dataUrl = await fileToDataUrl(file);
+        state.photos.push({
+          name: file.name,
+          date: new Date().toLocaleDateString(),
+          dataUrl
+        });
+      }
+      renderPhotos();
+      saveState("Photos added.");
+      e.target.value = "";
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => saveState());
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("Clear the form and remove saved photos on this device?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PHOTO_KEY);
+      state = JSON.parse(JSON.stringify(initialState));
+      document.querySelectorAll("input[name], textarea[name]").forEach(el => el.value = "");
+      renderAll();
+      saveStatus.textContent = "Form cleared.";
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      saveState("Export ready.");
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+        photos: state.photos.map(p => ({ name: p.name, date: p.date, dataUrl: p.dataUrl }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "witzke-closet-factory-invoice.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    hydrateStaticFields();
+    renderAll();
+    saveStatus.textContent = "App loaded.";
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+  </script>
+</body>
+</html>
